@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isAllowedOrigin } from "@/lib/auth/origin";
 import sharp from "sharp";
 
 import { getBackendUrl } from "@/lib/auth/backend";
@@ -228,15 +229,14 @@ async function proxyAdminRequest(
   const session = await getAdminSession();
   if (!session || session.role !== "admin") return unauthorizedResponse();
 
-  if (request.method !== "GET") {
-    const origin = request.headers.get("origin");
-    if (origin && origin !== request.nextUrl.origin) {
-      return NextResponse.json(
-        { status: "error", message: "Invalid request origin." },
-        { status: 403, headers: { "Cache-Control": "no-store" } },
-      );
-    }
+ if (request.method !== "GET") {
+  if (!isAllowedOrigin(request)) {
+    return NextResponse.json(
+      { status: "error", message: "Invalid request origin." },
+      { status: 403, headers: { "Cache-Control": "no-store" } },
+    );
   }
+}
 
   const { path } = await context.params;
   const endpoint = path.join("/");
