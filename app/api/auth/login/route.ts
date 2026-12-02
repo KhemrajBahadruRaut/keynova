@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getBackendUrl } from "@/lib/auth/backend";
 import { createAdminSession } from "@/lib/auth/session";
 import { validateEmail, validatePassword } from "@/lib/validation";
+import { isAllowedOrigin } from "@/lib/auth/origin";
 
 type BackendLoginResponse = {
   status?: string;
@@ -20,7 +21,7 @@ function jsonResponse(body: object, status: number) {
 
 export async function POST(request: NextRequest) {
   const origin = request.headers.get("origin");
-  if (origin && origin !== request.nextUrl.origin) {
+  if (!isAllowedOrigin(request)) {
     return jsonResponse({ status: "error", message: "Invalid request origin." }, 403);
   }
 
