@@ -2,6 +2,8 @@
   "name": "keynova",
   "version": "0.1.0",
   "private": true,
+    "packageManager": "pnpm@10.24.0",
+
   "scripts": {
     "dev": "next dev",
     "build": "next build --webpack",
@@ -21,6 +23,7 @@
     "react-leaflet": "^5.0.0",
     "server-only": "^0.0.1",
     "sharp": "0.35.6"
+    
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
@@ -32,5 +35,6 @@
     "eslint-config-next": "16.4.6",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3"
+    
   }
 }
