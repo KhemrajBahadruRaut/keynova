@@ -36,6 +36,12 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+   async rewrites() {
+    const target = (process.env.API_PROXY_TARGET || "https://api.keynovagrp.com").replace(/\/$/, "");
+    return [
+      { source: "/api/:path*", destination: `${target}/:path*` },
+    ];
+  },
   async headers() {
     return [
       {
