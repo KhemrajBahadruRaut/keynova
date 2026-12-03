@@ -72,8 +72,12 @@
 }
 
 .menuCount :global(.ant-badge-count) {
-  color: #003251;
-  box-shadow: 0 0 0 1px #003251;
+  color: #fff;
+  box-shadow: 0 0 0 1px #dc2626;
+}
+
+.logoutButton:global(.ant-btn-dangerous):hover {
+  color: #000 !important;
 }
 
 .mainContent {

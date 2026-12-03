@@ -338,7 +338,7 @@ export default function AdminShell({
           </Button>
         </Tooltip>
         <Tooltip title={compact ? "Log out" : undefined} placement="right">
-          <Button type="text" danger block loading={logoutBusy} onClick={handleLogout} icon={<LogOut size={18} aria-hidden="true" />} aria-label="Log out" style={{ height: 44, justifyContent: compact ? "center" : "flex-start" }}>
+          <Button className={styles.logoutButton} type="text" danger block loading={logoutBusy} onClick={handleLogout} icon={<LogOut size={18} aria-hidden="true" />} aria-label="Log out" style={{ height: 44, justifyContent: compact ? "center" : "flex-start" }}>
             {!compact && "Log out"}
           </Button>
         </Tooltip>

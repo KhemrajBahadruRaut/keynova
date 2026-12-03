@@ -49,7 +49,7 @@ const navLinks: NavLink[] = [
   //     { name: "Meet the Team", path: "/meet-the-team" },
   //   ],
   // },
-  { name: "Why", path: "/why" },
+  // { name: "Why", path: "/why" },
   { name: "The Team", path: "/meet-the-team" },
   { name: "Grand Living", path: "/grandliving" },
   { name: "Exclusive", path: "/exclusive" },
