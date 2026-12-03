@@ -42,12 +42,11 @@ Next.js configuration, from `.env.example`:
 
 ```dotenv
 NEXT_PUBLIC_API_BASE=http://localhost/keynova
-API_BASE_URL=http://localhost/keynova
 AUTH_SECRET=replace-with-at-least-32-random-characters
 NEXT_PUBLIC_ROOT_DOMAIN=keynovagrp.com
 ```
 
-`NEXT_PUBLIC_API_BASE` is used by browser callers and public data helpers. Server-side proxies use `API_BASE_URL`, falling back to `NEXT_PUBLIC_API_BASE`. `AUTH_SECRET` must contain at least 32 characters. The root domain controls agent site URLs; it does not change endpoint paths.
+`NEXT_PUBLIC_API_BASE` is the single PHP backend base URL used by browser callers, server-side proxies, and the `/api` rewrite. Because it is prefixed with `NEXT_PUBLIC_`, its value is included in browser JavaScript and must not contain credentials. Set it to the production backend URL in the production build environment; Next.js inlines public variables at build time. `AUTH_SECRET` must contain at least 32 characters. The root domain controls agent site URLs; it does not change endpoint paths.
 
 ## Request and response conventions
 

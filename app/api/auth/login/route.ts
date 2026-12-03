@@ -66,8 +66,15 @@ export async function POST(request: NextRequest) {
     });
     const data = (await backendResponse.json()) as BackendLoginResponse;
 
+    if (!backendResponse.ok) {
+      console.error(`Admin login backend returned HTTP ${backendResponse.status}.`);
+      return jsonResponse(
+        { status: "error", message: "Authentication service is unavailable." },
+        502,
+      );
+    }
+
     if (
-      !backendResponse.ok ||
       data.status !== "success" ||
       typeof data.token !== "string" ||
       typeof data.admin?.email !== "string" ||

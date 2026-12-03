@@ -92,7 +92,7 @@ export default function AdminLogin() {
             height={282}
             alt="KeyNova Group"
             priority
-            className="mx-auto h-24 w-24 object-contain"
+            className="mx-auto h-24 w-auto object-contain"
           />
           <div className="mt-3 flex items-center justify-center gap-2 text-white/75">
             <LockKeyhole className="h-4 w-4 text-white" />

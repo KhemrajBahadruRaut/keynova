@@ -78,9 +78,10 @@ On Vercel's generated domain, the same photo opens
 
 ## Authentication configuration
 
-Copy `.env.example` to `.env.local`, point both API URL variables at the PHP
-backend, and replace `AUTH_SECRET` with a cryptographically random value of at
-least 32 characters. For example:
+Copy `.env.example` to `.env.local`, set `NEXT_PUBLIC_API_BASE` to the PHP
+backend URL, and replace `AUTH_SECRET` with a cryptographically random value
+of at least 32 characters. Set the same `NEXT_PUBLIC_API_BASE` value in the
+production build environment. For example:
 
 ```bash
 openssl rand -base64 48
