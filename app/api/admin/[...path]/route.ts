@@ -9,9 +9,9 @@ import { deleteAdminSession, getAdminSession } from "@/lib/auth/session";
 export const maxDuration = 60;
 export const runtime = "nodejs";
 
-const MAX_PROXY_BODY_BYTES = Math.floor(4.25 * 1024 * 1024);
+const MAX_PROXY_BODY_BYTES = Math.floor(10.5 * 1024 * 1024);
 const MAX_ADMIN_IMAGE_PIXELS = 25_000_000;
-const MAX_TEAM_WEBP_BYTES = 4 * 1024 * 1024;
+const MAX_TEAM_WEBP_BYTES = 9 * 1024 * 1024;
 const ADMIN_IMAGE_FORMATS = new Set(["jpeg", "png", "webp", "gif"]);
 const ADMIN_IMAGE_UPLOADS: Record<
   string,
@@ -252,7 +252,7 @@ async function proxyAdminRequest(
     return NextResponse.json(
       {
         status: "error",
-        message: "A single upload request is too large for Vercel.",
+        message: "The upload request exceeds the server's request-size limit.",
       },
       { status: 413, headers: { "Cache-Control": "no-store" } },
     );

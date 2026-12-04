@@ -70,7 +70,7 @@ const LIST_ENDPOINT = "/api/admin/team/get_admin_members.php";
 const CREATE_ENDPOINT = "/api/admin/team/create_member.php";
 const UPDATE_ENDPOINT = "/api/admin/team/update_member.php";
 const DELETE_ENDPOINT = "/api/admin/team/delete_member.php";
-const MAX_OPTIMIZED_PHOTO_BYTES = 4 * 1024 * 1024;
+const MAX_OPTIMIZED_PHOTO_BYTES = 9 * 1024 * 1024;
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE || "").replace(/\/$/, "");
 const RESERVED_ROUTES = new Set([
   "about",
@@ -644,7 +644,7 @@ export default function TeamAdminClient() {
                   Photo {editingMember && <span className="font-normal text-slate-400">(leave empty to keep the current image)</span>}
                 </label>
                 <p className="mt-1 text-xs text-slate-400">
-                  No source file size limit. Photos use a consistent 4:5 portrait crop and are optimized as high-quality WebP, up to 2,400 px and under 10 MB.
+                  No source file size limit. Photos use a consistent 4:5 portrait crop and are optimized as high-quality WebP, up to 2,400 px and 9 MiB (under 10 MB).
                 </p>
                 <AdminUploadInput
                   key={`${editingMember?.id || "new"}-${showForm ? "open" : "closed"}`}

@@ -98,7 +98,7 @@ const PROPERTY_FORM_FIELDS = Object.keys(
 ) as PropertyFormField[];
 
 const EMPTY_FILE_ERRORS = { images: "", documents: "" };
-// Keep each request under Vercel's body limit while preserving the original file.
+// Send small chunks so PHP upload limits do not cap the total original image size.
 const IMAGE_CHUNK_SIZE = Math.floor(1.5 * 1024 * 1024);
 const MAX_IMAGE_SIZE = 30 * 1024 * 1024;
 const MAX_DOCUMENT_SIZE = 10 * 1024 * 1024;
@@ -196,14 +196,14 @@ async function readPropertyMutationResponse(response: Response) {
   try {
     data = JSON.parse(responseText) as PropertyMutationResponse;
   } catch {
-    // Vercel's payload-limit response is plain text rather than JSON.
+    // An upstream server may return a plain-text payload-limit response.
   }
 
   if (response.status === 413) {
     return {
       status: "error",
       message:
-        "The upload is too large for Vercel. Use files no larger than 4 MB.",
+        "The upload request exceeded a server size limit. Try again or contact support.",
     } satisfies PropertyMutationResponse;
   }
 
