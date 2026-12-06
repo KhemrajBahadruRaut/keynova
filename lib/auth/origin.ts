@@ -11,6 +11,7 @@ export function isAllowedOrigin(request: NextRequest): boolean {
       "https://khemrajbahadurraut.com.np",
       "https://keynovagrp.com",
       "https://www.keynovagrp.com",
+      "https://keynova.khemrajbahadurraut.com.np"
     ].filter(Boolean) as string[],
   );
   return allowed.has(origin);
