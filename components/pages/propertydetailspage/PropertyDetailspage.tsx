@@ -73,6 +73,9 @@ type InquiryStatus = {
 interface PropertyDetailsPageProps {
   propertyId?: string;
   source?: string;
+  adminMode?: boolean;
+  initialAdminProperty?: PropertyRecord | null;
+  initialAdminError?: string;
 }
 
 interface FactRow {
@@ -163,6 +166,9 @@ async function loadAuthorizedPropertyData(
 export default function PropertyDetailsPage({
   propertyId,
   source,
+  adminMode = false,
+  initialAdminProperty = null,
+  initialAdminError = "",
 }: PropertyDetailsPageProps) {
   const [property, setProperty] = useState<PropertyRecord | null>(null);
   const [similarListings, setSimilarListings] = useState<PropertyRecord[]>([]);
@@ -194,6 +200,39 @@ export default function PropertyDetailsPage({
     if (!propertyId) return;
 
     const controller = new AbortController();
+
+    if (adminMode) {
+      setVerifiedVisitor(null);
+
+      if (!initialAdminProperty) {
+        setProperty(null);
+        setSimilarListings([]);
+        setError(initialAdminError || "Unable to load this property.");
+        setAccessStatus("granted");
+        setLoading(false);
+        return () => controller.abort();
+      }
+
+      setProperty(initialAdminProperty);
+      setError("");
+      setAccessStatus("granted");
+      setLoading(false);
+
+      fetchListingProperties(
+        source === "exclusive" ? "off_market" : "listing",
+        controller.signal,
+      )
+        .then((listings) => {
+          setSimilarListings(
+            listings.filter((item) => item.id !== initialAdminProperty.id),
+          );
+        })
+        .catch(() => setSimilarListings([]))
+        .finally(() => setLoading(false));
+
+      return () => controller.abort();
+    }
+
     const validationTimer = window.setTimeout(() => {
       const savedAccess = readPropertyAccess();
 
@@ -253,7 +292,7 @@ export default function PropertyDetailsPage({
       window.clearTimeout(validationTimer);
       controller.abort();
     };
-  }, [propertyId, source]);
+  }, [adminMode, initialAdminError, initialAdminProperty, propertyId, source]);
 
   async function handleAccessVerified(access: StoredPropertyAccess) {
     if (!propertyId) return;
