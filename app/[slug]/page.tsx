@@ -5,7 +5,7 @@ import { ArrowLeft, Mail, Phone } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import TeamMemberImage from "@/components/pages/team/TeamMemberImage";
-import { agentPropertySiteUrl, rootDomain } from "@/lib/agent-domain";
+import { agentPropertySiteUrl } from "@/lib/agent-domain";
 import { getTeamMember } from "@/lib/team-data";
 import { formatPhoneNumber } from "@/lib/phone";
 
@@ -47,17 +47,6 @@ export default async function TeamMemberPage({ params }: TeamMemberPageProps) {
     requestHeaders.get("x-forwarded-host") ||
     requestHeaders.get("host") ||
     undefined;
-  const normalizedHost = requestHost
-    ?.split(",")[0]
-    .trim()
-    .toLowerCase()
-    .replace(/:\d+$/, "");
-  const agentHost = `${member.slug}.${rootDomain().replace(/:\d+$/, "")}`;
-  const localAgentHost = `${member.slug}.localhost`;
-  const propertySiteHref =
-    normalizedHost === agentHost || normalizedHost === localAgentHost
-      ? `/agent/${encodeURIComponent(member.slug)}`
-      : agentPropertySiteUrl(member.slug, requestHost);
   const telephone = member.phone.replace(/[^\d+]/g, "");
   const displayPhone = formatPhoneNumber(member.phone) || member.phone;
   const [overview, experience] = member.bio.split(/\n\s*\nExperience\s*\n\s*\n/i, 2);
@@ -75,7 +64,7 @@ export default async function TeamMemberPage({ params }: TeamMemberPageProps) {
 
         <div className="mt-9 grid items-start overflow-hidden bg-white shadow-xl shadow-slate-900/5 lg:grid-cols-[minmax(18rem,0.72fr)_1.28fr]">
           <a
-            href={propertySiteHref}
+            href={agentPropertySiteUrl(member.slug, requestHost)}
             target="_blank"
             rel="noopener noreferrer"
             className="group relative block aspect-4/5 w-full overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#003251]"
