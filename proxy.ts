@@ -61,7 +61,7 @@ export function proxy(request: NextRequest) {
   if (slug === false) return new NextResponse(null, { status: 404 });
 
   const destination = request.nextUrl.clone();
-  destination.pathname = `/agent/${slug}`;
+  destination.pathname = `/${slug}`;
   return NextResponse.rewrite(destination);
 }
 
