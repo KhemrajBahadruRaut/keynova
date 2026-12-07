@@ -20,6 +20,7 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
+import ImageCropModal from "@/components/ui/ImageCropModal";
 
 import {
   hasValidationErrors,
@@ -139,6 +140,11 @@ function formatFileSize(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+function splitHighlights(value: string) {
+  const separator = /\r?\n/.test(value) ? /\r?\n/ : /,/;
+  return value.split(separator).map((item) => item.trim()).filter(Boolean);
+}
+
 function validateImageFile(file: File) {
   if (!IMAGE_EXTENSIONS.includes(getFileExtension(file))) {
     return `"${file.name}" was rejected. Use a JPG, PNG, WebP, or GIF image.`;
@@ -246,6 +252,7 @@ export default function PropertiesAdminClient() {
   >("idle");
 
   const [images, setImages] = useState<File[]>([]);
+  const [pendingImages, setPendingImages] = useState<File[]>([]);
   const [documents, setDocuments] = useState<File[]>([]);
   const [fileErrors, setFileErrors] = useState(EMPTY_FILE_ERRORS);
   const [formLoading, setFormLoading] = useState(false);
@@ -349,6 +356,7 @@ export default function PropertiesAdminClient() {
     setShowOffMarket(false);
     setTouchedFields({});
     setImages([]);
+    setPendingImages([]);
     setDocuments([]);
     setFileErrors(EMPTY_FILE_ERRORS);
     setFormMsg({ type: "", text: "" });
@@ -404,7 +412,7 @@ export default function PropertiesAdminClient() {
       units: p.units,
       year_built: p.year_built,
       description: p.description,
-      highlights: p.highlights,
+      highlights: splitHighlights(p.highlights).join("\n"),
     });
     setShowOnListing(p.show_on_listing);
     setShowOffMarket(p.show_off_market);
@@ -717,7 +725,7 @@ export default function PropertiesAdminClient() {
 
   const handleAddImages = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newFiles = Array.from(e.target.files || []);
-    const nextImages = [...images, ...newFiles];
+    const nextImages = [...images, ...pendingImages, ...newFiles];
     const validationError = newFiles.map(validateImageFile).find(Boolean) || "";
 
     if (nextImages.length > 20) {
@@ -731,7 +739,7 @@ export default function PropertiesAdminClient() {
         images: validationError,
       }));
     } else {
-      setImages(nextImages);
+      setPendingImages((current) => [...current, ...newFiles]);
       setFileErrors((current) => ({ ...current, images: "" }));
     }
     e.target.value = "";
@@ -762,6 +770,11 @@ export default function PropertiesAdminClient() {
   const removeImage = (index: number) => {
     setImages((prev) => prev.filter((_, i) => i !== index));
     setFileErrors((current) => ({ ...current, images: "" }));
+  };
+
+  const completePropertyImageCrop = (file: File) => {
+    setImages((current) => [...current, file]);
+    setPendingImages((current) => current.slice(1));
   };
 
   // Geocode status badge shown below the address field
@@ -1138,25 +1151,46 @@ export default function PropertiesAdminClient() {
             </div>
             <div>
               <label htmlFor="property-highlights" className="block text-xs font-medium text-gray-600 mb-1">
-                Highlights (one per line)
+                Highlights
               </label>
-              <AdminTextArea
-                id="property-highlights"
-                name="highlights"
-                rows={4}
-                maxLength={3000}
-                className={fieldClass("highlights", true)}
-                value={form.highlights}
-                onChange={(e) =>
-                  updateFormField("highlights", e.target.value)
-                }
-                onBlur={() => markFieldTouched("highlights")}
-                aria-invalid={Boolean(fieldError("highlights"))}
-                aria-describedby="property-highlights-error"
-                placeholder={
-                  "Residential Rents Below Achievable Levels\nCommercial Lease-Up and Mark-to-Market"
-                }
-              />
+              <p className="mb-2 text-xs text-gray-500">Add each property highlight as its own item.</p>
+              <div className="space-y-2">
+                {(form.highlights ? form.highlights.split(/\r?\n/) : [""]).map((highlight, index, items) => (
+                  <div key={index} className="flex items-center gap-2">
+                    <span className="text-sm text-slate-400" aria-hidden="true">•</span>
+                    <AdminInput
+                      id={index === 0 ? "property-highlights" : `property-highlight-${index}`}
+                      value={highlight}
+                      maxLength={3000}
+                      className={fieldClass("highlights")}
+                      onChange={(event) => {
+                        const next = [...items];
+                        next[index] = event.target.value;
+                        updateFormField("highlights", next.join("\n"));
+                      }}
+                      onBlur={() => markFieldTouched("highlights")}
+                      aria-invalid={Boolean(fieldError("highlights"))}
+                      aria-describedby="property-highlights-error"
+                      placeholder="For example, renovated kitchens"
+                    />
+                    <AdminButton
+                      type="button"
+                      onClick={() => updateFormField("highlights", items.filter((_, itemIndex) => itemIndex !== index).join("\n"))}
+                      aria-label={`Remove highlight ${index + 1}`}
+                      className="shrink-0 px-3 py-2 text-sm text-slate-500 hover:text-rose-700"
+                    >
+                      Remove
+                    </AdminButton>
+                  </div>
+                ))}
+              </div>
+              <AdminButton
+                type="button"
+                onClick={() => updateFormField("highlights", [...(form.highlights ? form.highlights.split(/\r?\n/) : []), ""].join("\n"))}
+                className="mt-2 text-sm font-medium text-[#003251]"
+              >
+                + Add highlight
+              </AdminButton>
               <p
                 id="property-highlights-error"
                 className="mt-1 min-h-4 text-xs text-slate-600"
@@ -1214,7 +1248,7 @@ export default function PropertiesAdminClient() {
                     Property Images
                   </label>
                   <p id="property-images-help" className="mb-2 text-xs text-gray-500">
-                    JPG, PNG, WebP, or GIF. Maximum 20 images and 30 MB per image. Original image data is preserved.
+                    JPG, PNG, WebP, or GIF. Maximum 20 images and 30 MB per image. Each new image can be cropped to the same 4:3 card size.
                   </p>
                   {editProperty && existingImages.length > 0 && (
                     <div className="flex flex-wrap gap-2 mb-3">
@@ -1386,6 +1420,18 @@ export default function PropertiesAdminClient() {
             </div>
           </AdminForm>
         </AdminDialog>
+      )}
+      {showForm && pendingImages[0] && (
+        <ImageCropModal
+          file={pendingImages[0]}
+          aspect={4 / 3}
+          outputWidth={1600}
+          outputFormat="image/webp"
+          outputQuality={0.88}
+          title={`Crop property image (${images.length + 1} of ${images.length + pendingImages.length})`}
+          onComplete={completePropertyImageCrop}
+          onCancel={() => setPendingImages((current) => current.slice(1))}
+        />
       )}
     </>
   );

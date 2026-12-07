@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import footerLogo from "@/public/logo/logofooter.png";
+import poweredByLogo from "@/public/logo/GR8Logo.png";
 import { Phone, Mail, MapPin } from "lucide-react";
 
 const socialLinks = [
@@ -45,7 +46,7 @@ const FooterPage: React.FC = () => {
             </div>
             <div className="flex items-center gap-3">
               <Mail size={16} className="shrink-0" />
-              <a href="mailto:management@keynovagrp.com" className="min-w-0 [overflow-wrap:anywhere]">
+              <a href="mailto:management@keynovagrp.com" className="min-w-0 wrap-anywhere">
                 management@keynovagrp.com
               </a>
             </div>
@@ -110,7 +111,7 @@ const FooterPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="mx-auto mt-8 max-w-6xl border-t border-white/20 pt-6">
+      <div className="mx-auto mt-8 flex max-w-6xl flex-col gap-6 border-t border-white/20 pt-6 sm:flex-row sm:items-end sm:justify-between">
         <p className="text-xs leading-relaxed text-white/70">
           KeyNova Group, LLC is committed to providing an accessible website. If
           you have difficulty accessing content, have difficulty viewing a file
@@ -119,6 +120,15 @@ const FooterPage: React.FC = () => {
           and any assistive technology you use. We strive to provide the content
           you need in the format you require.
         </p>
+        <div className="flex shrink-0 items-center gap-2 self-end text-xs font-medium text-white/70">
+          <span>Powered by</span>
+
+          <a href="https://gr8.com.np" target="_blank">
+
+          <Image src={poweredByLogo} alt="GR8" width={54} className="h-auto w-10" />
+          
+          </a>
+        </div>
       </div>
     </footer>
   );

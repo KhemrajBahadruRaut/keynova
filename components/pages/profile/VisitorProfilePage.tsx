@@ -876,13 +876,13 @@ function SavedHomes({
           <Heart className="h-8 w-8 text-[#003251]/45" aria-hidden="true" />
           <h3 className="mt-3 text-base font-semibold text-[#003251]">No saved homes yet</h3>
           <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
-            Tap the heart on an agent&apos;s property to keep it here for later.
+            Tap the heart on a property listing to keep it here for later.
           </p>
           <Link
-            href="/meet-the-team"
+            href="/listing"
             className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#003251] px-4 py-2.5 text-sm font-bold text-white"
           >
-            Find an agent <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            Browse properties <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       ) : (

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { getBackendUrl } from "@/lib/auth/backend";
+import { isAllowedOrigin } from "@/lib/auth/origin";
 import {
   createMailSettingsAccess,
   MAIL_SETTINGS_ACCESS_MAX_AGE,
@@ -29,8 +30,7 @@ export async function POST(request: NextRequest) {
     return jsonResponse({ status: "error", message: "Your session has expired." }, 401);
   }
 
-  const origin = request.headers.get("origin");
-  if (origin && origin !== request.nextUrl.origin) {
+  if (!isAllowedOrigin(request)) {
     return jsonResponse({ status: "error", message: "Invalid request origin." }, 403);
   }
 

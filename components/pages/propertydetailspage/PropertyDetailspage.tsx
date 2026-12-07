@@ -37,6 +37,7 @@ import { phoneDigits } from "@/lib/phone";
 import { useFormValidation } from "@/lib/use-form-validation";
 import { CONTACT_FIELD_VALIDATORS } from "@/lib/validation";
 import OptimizedImage from "@/components/ui/OptimizedImage";
+import SaveHomeButton from "@/components/pages/propertycollection/SaveHomeButton";
 
 const INQUIRY_FIELD_CLASS_NAME =
   "w-full border-b border-gray-300 pb-1.5 text-sm text-gray-700 placeholder:text-gray-400 focus:border-[#003251] focus:outline-none aria-invalid:border-red-500 aria-invalid:focus:border-red-500";
@@ -110,8 +111,10 @@ function FactsBlock({ heading, facts }: { heading: string; facts: FactsSection }
         <FactColumn rows={facts.primary} />
         <FactColumn rows={facts.secondary} />
         <div className="text-sm text-gray-600">
-          <span className="font-semibold text-[#003251]">Highlights:</span>{" "}
-          {facts.highlights.join(", ")}
+          <span className="font-semibold text-[#003251]">Highlights:</span>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            {facts.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}
+          </ul>
         </div>
       </div>
     </div>
@@ -551,6 +554,7 @@ export default function PropertyDetailsPage({
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_320px]">
           <div>
             <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-lg bg-gray-100">
+              {!adminMode && <SaveHomeButton propertyId={Number(property.id)} propertyName={property.title || property.address || "this home"} />}
               {galleryImages.length ? (
                 <OptimizedImage
                   src={galleryImages[Math.min(activeImage, galleryImages.length - 1)]}

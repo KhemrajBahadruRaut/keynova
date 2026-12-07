@@ -81,8 +81,9 @@ function asStringArray(value: unknown): string[] {
   }
 
   if (typeof value === "string") {
+    const separator = /\r?\n/.test(value) ? /\r?\n/ : /,/;
     return value
-      .split(/\r?\n/)
+      .split(separator)
       .map((item) => item.trim())
       .filter(Boolean);
   }

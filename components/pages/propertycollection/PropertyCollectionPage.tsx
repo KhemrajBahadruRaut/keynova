@@ -23,6 +23,7 @@ import {
   type PropertyRecord,
 } from "@/lib/property-data";
 import OptimizedImage from "@/components/ui/OptimizedImage";
+import SaveHomeButton from "@/components/pages/propertycollection/SaveHomeButton";
 
 const ListingsMap = dynamic(() => import("@/app/listing/ListingsMap"), {
   ssr: false,
@@ -501,10 +502,10 @@ export default function PropertyCollectionPage({
                 const detailHref = detailsUrl(property.id);
 
                 return (
+                  <article key={property.id} className="relative">
                   <Link
-                    key={property.id}
                     href={detailHref}
-                    className="group w-full rounded-lg text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#003251] focus-visible:ring-offset-2"
+                    className="group block w-full rounded-lg text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#003251] focus-visible:ring-offset-2"
                   >
                     <div className="relative aspect-4/3 overflow-hidden rounded-lg bg-gray-100">
                       {imageUrl ? (
@@ -554,6 +555,8 @@ export default function PropertyCollectionPage({
                       {displayPrice(property.price)}
                     </p>
                   </Link>
+                  <SaveHomeButton propertyId={Number(property.id)} propertyName={property.title || property.address || "this home"} />
+                  </article>
                 );
               })}
           </div>
