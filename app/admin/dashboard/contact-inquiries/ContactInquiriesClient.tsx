@@ -7,7 +7,7 @@ import {
   AdminNotice as ToastNotice,
 } from "@/app/admin/dashboard/_components/AdminUI";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 
@@ -34,8 +34,12 @@ export default function ContactInquiriesClient() {
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const isLoadingInquiries = useRef(false);
 
   const loadInquiries = useCallback(async () => {
+    if (isLoadingInquiries.current) return;
+    isLoadingInquiries.current = true;
+
     try {
       const response = await fetch(ENDPOINT, { cache: "no-store" });
       if (response.status === 401) {
@@ -62,13 +66,16 @@ export default function ContactInquiriesClient() {
           : "Unable to load contact inquiries.",
       );
     } finally {
+      isLoadingInquiries.current = false;
       setLoading(false);
     }
   }, [router]);
 
   useEffect(() => {
     const initialLoad = window.setTimeout(() => loadInquiries(), 0);
-    const refresh = window.setInterval(() => loadInquiries(), 5000);
+    const refresh = window.setInterval(() => {
+      if (!document.hidden) void loadInquiries();
+    }, 60_000);
 
     return () => {
       window.clearTimeout(initialLoad);

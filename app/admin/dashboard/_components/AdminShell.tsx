@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -173,8 +173,12 @@ export default function AdminShell({
   const [collapsed, setCollapsed] = useState(false);
   const [logoutBusy, setLogoutBusy] = useState(false);
   const [counts, setCounts] = useState<AdminCounts>(EMPTY_COUNTS);
+  const isLoadingCounts = useRef(false);
 
   const loadCounts = useCallback(async () => {
+    if (isLoadingCounts.current) return;
+    isLoadingCounts.current = true;
+
     try {
       const responses = await Promise.all([
         fetch("/api/admin/property/get_properties.php?destination=all", {
@@ -225,12 +229,16 @@ export default function AdminShell({
       });
     } catch {
       // Section pages surface their own loading errors; navigation remains usable.
+    } finally {
+      isLoadingCounts.current = false;
     }
   }, [router]);
 
   useEffect(() => {
     const initialLoad = window.setTimeout(() => loadCounts(), 0);
-    const refresh = window.setInterval(() => loadCounts(), 15000);
+    const refresh = window.setInterval(() => {
+      if (!document.hidden) void loadCounts();
+    }, 60_000);
     return () => {
       window.clearTimeout(initialLoad);
       window.clearInterval(refresh);

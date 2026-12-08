@@ -9,7 +9,7 @@ import {
   AdminTag,
 } from "@/app/admin/dashboard/_components/AdminUI";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -76,8 +76,12 @@ export default function AdminDashboardPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+  const isLoadingDashboard = useRef(false);
 
   const loadDashboard = useCallback(async (background = false) => {
+    if (isLoadingDashboard.current) return;
+    isLoadingDashboard.current = true;
+
     if (background) setRefreshing(true);
     else setLoading(true);
     setError("");
@@ -116,6 +120,7 @@ export default function AdminDashboardPage() {
           : "Unable to load the dashboard overview.",
       );
     } finally {
+      isLoadingDashboard.current = false;
       setLoading(false);
       setRefreshing(false);
     }
@@ -123,7 +128,9 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     const initialLoad = window.setTimeout(() => loadDashboard(), 0);
-    const refresh = window.setInterval(() => loadDashboard(true), 30_000);
+    const refresh = window.setInterval(() => {
+      if (!document.hidden) void loadDashboard(true);
+    }, 60_000);
     return () => {
       window.clearTimeout(initialLoad);
       window.clearInterval(refresh);
