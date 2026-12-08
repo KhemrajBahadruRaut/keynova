@@ -374,7 +374,7 @@ export default function VisitorProfilePage() {
           onComplete={uploadCroppedProfileImage}
         />
       )}
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-7xl">
         <header className="relative flex flex-col gap-5 rounded-2xl bg-[#003251] p-4 text-white shadow-xl shadow-[#003251]/10 sm:rounded-3xl sm:px-7 sm:py-6 md:flex-row md:items-center md:justify-between md:gap-6">
           <div className="relative flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
             <div className="relative h-16 w-16 shrink-0">
@@ -894,7 +894,7 @@ function SavedHomes({
                 key={property.id}
                 className="group min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:shadow-lg"
               >
-                <div className="relative aspect-16/10 overflow-hidden bg-slate-200">
+                <div className="relative aspect-4/3 overflow-hidden bg-slate-200">
                   <Link
                     href={`/details?id=${property.id}&source=profile`}
                     aria-label={`View ${property.title}`}
@@ -908,7 +908,7 @@ function SavedHomes({
                         loader={profileImageLoader}
                         quality={70}
                         sizes="(max-width: 640px) calc(100vw - 2rem), (max-width: 1024px) calc(50vw - 4rem), 576px"
-                        className="object-cover"
+                        className="object-contain"
                       />
                     ) : (
                       <div className="flex h-full items-center justify-center">
@@ -967,7 +967,7 @@ function ViewedPropertyCard({ property }: { property: VisitorProfile["history"][
         className="block"
         aria-label={`View ${property.title}`}
       >
-        <div className="relative aspect-16/10 overflow-hidden bg-slate-200">
+        <div className="relative aspect-4/3 overflow-hidden bg-slate-200">
           {imageUrl ? (
             <Image
               src={imageUrl}
@@ -976,7 +976,7 @@ function ViewedPropertyCard({ property }: { property: VisitorProfile["history"][
               loader={profileImageLoader}
               quality={70}
               sizes="(max-width: 640px) calc(100vw - 2rem), (max-width: 1024px) calc(50vw - 4rem), 576px"
-              className="object-cover"
+              className="object-contain"
             />
           ) : (
             <div className="flex h-full items-center justify-center">
@@ -1097,7 +1097,7 @@ function InquiryHistoryCard({ inquiry }: { inquiry: VisitorProfile["inquiries"][
   return (
     <article className="flex min-w-0 flex-col gap-3 rounded-xl border border-slate-200 p-3 transition hover:border-[#003251]/40 hover:shadow-md sm:flex-row sm:gap-4">
       <div
-        className="relative aspect-16/10 w-full shrink-0 overflow-hidden rounded-lg bg-slate-200 sm:aspect-auto sm:h-32 sm:w-52"
+        className="relative aspect-4/3 w-full shrink-0 overflow-hidden rounded-lg bg-slate-200 sm:h-39 sm:w-52"
         aria-hidden="true"
       >
         {imageUrl ? (
@@ -1108,7 +1108,7 @@ function InquiryHistoryCard({ inquiry }: { inquiry: VisitorProfile["inquiries"][
             loader={inquiryImageLoader}
             quality={70}
             sizes="(max-width: 639px) calc(100vw - 5rem), 208px"
-            className="object-cover"
+            className="object-contain"
           />
         ) : (
           <div className="flex h-full items-center justify-center">

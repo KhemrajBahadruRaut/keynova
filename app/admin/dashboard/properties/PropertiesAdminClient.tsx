@@ -1428,8 +1428,13 @@ export default function PropertiesAdminClient() {
       )}
       {showForm && pendingImages[0] && (
         <ImageCropModal
+          zIndex={1200}
           file={pendingImages[0]}
           aspect={4 / 3}
+          freeCrop
+          freeCropAspect={4 / 3}
+          allowFitWholeImage
+          showCardPreview
           outputWidth={1600}
           outputFormat="image/webp"
           outputQuality={0.88}

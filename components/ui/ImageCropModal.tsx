@@ -27,6 +27,9 @@ interface ImageCropModalProps {
   circularPreview?: boolean;
   zIndex?: number;
   freeCrop?: boolean;
+  freeCropAspect?: number;
+  allowFitWholeImage?: boolean;
+  showCardPreview?: boolean;
   showFullImageAroundCrop?: boolean;
   onCancel: () => void;
   onComplete: (file: File) => void | Promise<void>;
@@ -77,6 +80,9 @@ export default function ImageCropModal({
   circularPreview = false,
   zIndex,
   freeCrop = false,
+  freeCropAspect,
+  allowFitWholeImage = false,
+  showCardPreview = false,
   showFullImageAroundCrop = false,
   onCancel,
   onComplete,
@@ -86,6 +92,7 @@ export default function ImageCropModal({
   const [viewportSize, setViewportSize] = useState<Size>({ width: 0, height: 0 });
   const [position, setPosition] = useState<Point>({ x: 0, y: 0 });
   const [freeCropArea, setFreeCropArea] = useState<CropArea | null>(null);
+  const [fitWholeImage, setFitWholeImage] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [dragging, setDragging] = useState(false);
   const [processing, setProcessing] = useState(false);
@@ -99,6 +106,11 @@ export default function ImageCropModal({
   useEffect(() => {
     const objectUrl = URL.createObjectURL(file);
     setImageUrl(objectUrl);
+    setNaturalSize({ width: 0, height: 0 });
+    setFreeCropArea(null);
+    setFitWholeImage(false);
+    setPosition({ x: 0, y: 0 });
+    setProcessing(false);
     setError("");
     return () => {
       URL.revokeObjectURL(objectUrl);
@@ -181,8 +193,8 @@ export default function ImageCropModal({
   const freeCropScale =
     freeCrop && naturalSize.width > 0 && naturalSize.height > 0 && viewportSize.width > 0
       ? Math.min(
-          (viewportSize.width * 0.9) / naturalSize.width,
-          (viewportSize.height * 0.9) / naturalSize.height,
+          (viewportSize.width * (fitWholeImage ? 1 : 0.9)) / naturalSize.width,
+          (viewportSize.height * (fitWholeImage ? 1 : 0.9)) / naturalSize.height,
         )
       : 0;
   const freeCropImageSize = {
@@ -201,7 +213,19 @@ export default function ImageCropModal({
     };
     setNaturalSize(size);
     if (freeCrop) {
-      setFreeCropArea({ x: 0, y: 0, width: size.width, height: size.height });
+      if (freeCropAspect && freeCropAspect > 0) {
+        const imageAspect = size.width / size.height;
+        const width = imageAspect > freeCropAspect ? size.height * freeCropAspect : size.width;
+        const height = width / freeCropAspect;
+        setFreeCropArea({
+          x: (size.width - width) / 2,
+          y: (size.height - height) / 2,
+          width,
+          height,
+        });
+      } else {
+        setFreeCropArea({ x: 0, y: 0, width: size.width, height: size.height });
+      }
     }
   }
 
@@ -303,6 +327,56 @@ export default function ImageCropModal({
       bottom = clamp(bottom + deltaY, top + minimumHeight, naturalSize.height);
     }
 
+    if (freeCropAspect && freeCropAspect > 0) {
+      const movesWest = handle.includes("w");
+      const movesEast = handle.includes("e");
+      const movesNorth = handle.includes("n");
+      const movesSouth = handle.includes("s");
+      const old = interaction.crop;
+      let width: number;
+      let x: number;
+      let y: number;
+      const minimumAspectWidth = Math.max(1, 40 / freeCropScale, (40 / freeCropScale) * freeCropAspect);
+
+      if ((movesWest || movesEast) && (movesNorth || movesSouth)) {
+        const anchorX = movesWest ? old.x + old.width : old.x;
+        const anchorY = movesNorth ? old.y + old.height : old.y;
+        const horizontalLimit = movesWest ? anchorX : naturalSize.width - anchorX;
+        const verticalLimit = (movesNorth ? anchorY : naturalSize.height - anchorY) * freeCropAspect;
+        const maxWidth = Math.min(horizontalLimit, verticalLimit);
+        const fromX = old.width + (movesWest ? -deltaX : deltaX);
+        const fromY = (old.height + (movesNorth ? -deltaY : deltaY)) * freeCropAspect;
+        width = clamp(
+          Math.abs(fromX - old.width) >= Math.abs(fromY - old.width) ? fromX : fromY,
+          Math.min(minimumAspectWidth, maxWidth),
+          maxWidth,
+        );
+        x = movesWest ? anchorX - width : anchorX;
+        y = movesNorth ? anchorY - width / freeCropAspect : anchorY;
+      } else if (movesWest || movesEast) {
+        const centerY = old.y + old.height / 2;
+        const maxWidth = Math.min(
+          movesWest ? old.x + old.width : naturalSize.width - old.x,
+          2 * Math.min(centerY, naturalSize.height - centerY) * freeCropAspect,
+        );
+        width = clamp(right - left, Math.min(minimumAspectWidth, maxWidth), maxWidth);
+        x = movesWest ? old.x + old.width - width : old.x;
+        y = centerY - width / freeCropAspect / 2;
+      } else {
+        const centerX = old.x + old.width / 2;
+        const maxWidth = Math.min(
+          2 * Math.min(centerX, naturalSize.width - centerX),
+          (movesNorth ? old.y + old.height : naturalSize.height - old.y) * freeCropAspect,
+        );
+        width = clamp((bottom - top) * freeCropAspect, Math.min(minimumAspectWidth, maxWidth), maxWidth);
+        x = centerX - width / 2;
+        y = movesNorth ? old.y + old.height - width / freeCropAspect : old.y;
+      }
+
+      setFreeCropArea({ x, y, width, height: width / freeCropAspect });
+      return;
+    }
+
     setFreeCropArea({
       x: left,
       y: top,
@@ -332,11 +406,24 @@ export default function ImageCropModal({
 
   function resetCrop() {
     if (freeCrop) {
-      setFreeCropArea(
-        naturalSize.width && naturalSize.height
-          ? { x: 0, y: 0, width: naturalSize.width, height: naturalSize.height }
-          : null,
-      );
+      setFitWholeImage(false);
+      if (naturalSize.width && naturalSize.height && freeCropAspect && freeCropAspect > 0) {
+        const imageAspect = naturalSize.width / naturalSize.height;
+        const width = imageAspect > freeCropAspect ? naturalSize.height * freeCropAspect : naturalSize.width;
+        const height = width / freeCropAspect;
+        setFreeCropArea({
+          x: (naturalSize.width - width) / 2,
+          y: (naturalSize.height - height) / 2,
+          width,
+          height,
+        });
+      } else {
+        setFreeCropArea(
+          naturalSize.width && naturalSize.height
+            ? { x: 0, y: 0, width: naturalSize.width, height: naturalSize.height }
+            : null,
+        );
+      }
       return;
     }
     setZoom(1);
@@ -366,13 +453,18 @@ export default function ImageCropModal({
       const sourceY = freeCrop
         ? freeCropArea!.y
         : naturalSize.height / 2 - effectivePosition.y / scale - sourceHeight / 2;
+      const fitImageToCard = freeCrop && allowFitWholeImage && fitWholeImage;
       const freeOutputScale = freeCrop
         ? Math.min(1, outputWidth / Math.max(sourceWidth, sourceHeight))
         : 1;
-      const canvasWidth = freeCrop
+      const canvasWidth = fitImageToCard
+        ? outputWidth
+        : freeCrop
         ? Math.max(1, Math.round(sourceWidth * freeOutputScale))
         : outputWidth;
-      const canvasHeight = freeCrop
+      const canvasHeight = fitImageToCard
+        ? Math.round(outputWidth / (freeCropAspect || aspect))
+        : freeCrop
         ? Math.max(1, Math.round(sourceHeight * freeOutputScale))
         : Math.round(outputWidth / aspect);
       const canvas = document.createElement("canvas");
@@ -390,21 +482,41 @@ export default function ImageCropModal({
         canvas.height = scaledHeight;
         const context = canvas.getContext("2d");
         if (!context) throw new Error("Your browser could not prepare the cropped image.");
-        context.fillStyle = "#ffffff";
+        context.fillStyle = fitImageToCard ? "#f1f5f9" : "#ffffff";
         context.fillRect(0, 0, scaledWidth, scaledHeight);
         context.imageSmoothingEnabled = true;
         context.imageSmoothingQuality = "high";
-        context.drawImage(
-          image,
-          sourceX,
-          sourceY,
-          sourceWidth,
-          sourceHeight,
-          0,
-          0,
-          scaledWidth,
-          scaledHeight,
-        );
+        if (fitImageToCard) {
+          const fitScale = Math.min(
+            scaledWidth / naturalSize.width,
+            scaledHeight / naturalSize.height,
+          );
+          const fittedWidth = naturalSize.width * fitScale;
+          const fittedHeight = naturalSize.height * fitScale;
+          context.drawImage(
+            image,
+            0,
+            0,
+            naturalSize.width,
+            naturalSize.height,
+            (scaledWidth - fittedWidth) / 2,
+            (scaledHeight - fittedHeight) / 2,
+            fittedWidth,
+            fittedHeight,
+          );
+        } else {
+          context.drawImage(
+            image,
+            sourceX,
+            sourceY,
+            sourceWidth,
+            sourceHeight,
+            0,
+            0,
+            scaledWidth,
+            scaledHeight,
+          );
+        }
 
         for (const quality of qualitySteps) {
           const candidate = await canvasToBlob(canvas, outputFormat, quality);
@@ -447,7 +559,7 @@ export default function ImageCropModal({
       aria-modal="true"
       aria-labelledby="image-crop-title"
     >
-      <div className="my-auto w-full max-w-xl bg-white p-5 shadow-2xl sm:p-7">
+      <div className={`my-auto w-full ${showCardPreview ? "max-w-2xl" : "max-w-xl"} bg-white p-5 shadow-2xl sm:p-7`}>
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#003251]/55">
@@ -457,8 +569,12 @@ export default function ImageCropModal({
               {title}
             </h2>
             <p className="mt-1 text-sm text-slate-500">
-              {freeCrop
-                ? "Drag the crop box to move it. Pull any handle to resize it freely."
+              {allowFitWholeImage && fitWholeImage
+                ? "The complete photo will fit inside the 4:3 website card frame."
+                : freeCrop
+                ? freeCropAspect
+                  ? "Drag the crop box or any edge handle. The crop stays matched to the website card."
+                  : "Drag the crop box to move it. Pull any handle to resize it freely."
                 : showZoomControls
                   ? "Drag to reposition the image, then adjust the zoom to frame it."
                   : "Drag to reposition and use zoom to resize."}
@@ -475,13 +591,44 @@ export default function ImageCropModal({
           </button>
         </div>
 
+        {allowFitWholeImage && freeCrop && (
+          <div className="mt-5 flex flex-wrap gap-2" aria-label="Image framing options">
+            <button
+              type="button"
+              aria-pressed={!fitWholeImage}
+              onClick={() => setFitWholeImage(false)}
+              disabled={processing}
+              className={`border px-4 py-2 text-sm font-semibold transition ${
+                !fitWholeImage
+                  ? "border-[#003251] bg-[#003251] text-white"
+                  : "border-slate-300 text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              Crop to card
+            </button>
+            <button
+              type="button"
+              aria-pressed={fitWholeImage}
+              onClick={() => setFitWholeImage(true)}
+              disabled={processing}
+              className={`border px-4 py-2 text-sm font-semibold transition ${
+                fitWholeImage
+                  ? "border-[#003251] bg-[#003251] text-white"
+                  : "border-slate-300 text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              Fit full image
+            </button>
+          </div>
+        )}
+
         <div
           className={`mx-auto mt-6 ${freeCrop || showFullImageAroundCrop ? "max-w-lg" : "max-w-80 sm:max-w-100"}`}
         >
           {freeCrop ? (
             <div
               ref={stageRef}
-              className="relative w-full touch-none overflow-hidden bg-slate-950 select-none"
+              className={`relative w-full touch-none overflow-hidden select-none ${fitWholeImage ? "bg-slate-100" : "bg-slate-950"}`}
               style={{ aspectRatio: "4 / 3" }}
               onPointerMove={moveFreeCropInteraction}
               onPointerUp={stopFreeCropInteraction}
@@ -509,7 +656,7 @@ export default function ImageCropModal({
                   <Loader2 className="h-7 w-7 animate-spin" aria-hidden="true" />
                 </div>
               )}
-              {freeCropArea && freeCropScale > 0 && (
+              {!fitWholeImage && freeCropArea && freeCropScale > 0 && (
                 <div
                   className={`absolute z-10 border-2 border-white shadow-[0_0_0_9999px_rgba(2,6,23,0.68),inset_0_0_0_1px_rgba(0,0,0,0.35)] ${
                     dragging ? "cursor-grabbing" : "cursor-move"
@@ -634,6 +781,28 @@ export default function ImageCropModal({
           )}
         </div>
 
+        {showCardPreview && freeCrop && imageUrl && freeCropArea && freeCropAspect && (
+          <div className="mx-auto mt-5 w-80 sm:w-100">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Website card preview
+            </p>
+            <div className="relative aspect-4/3 overflow-hidden rounded-xl bg-slate-100">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={imageUrl}
+                alt={fitWholeImage ? "Full property photo fitted inside a website card" : "Preview of the cropped property image in a website card"}
+                className={fitWholeImage ? "absolute inset-0 h-full w-full object-contain" : "absolute max-w-none"}
+                style={fitWholeImage ? undefined : {
+                  width: `${(naturalSize.width / freeCropArea.width) * 100}%`,
+                  height: `${(naturalSize.height / freeCropArea.height) * 100}%`,
+                  left: `${(-freeCropArea.x / freeCropArea.width) * 100}%`,
+                  top: `${(-freeCropArea.y / freeCropArea.height) * 100}%`,
+                }}
+              />
+            </div>
+          </div>
+        )}
+
         {showZoomControls && !freeCrop && (
           <div className="mt-4 flex items-center gap-3" aria-label="Image zoom controls">
             <button
@@ -709,7 +878,11 @@ export default function ImageCropModal({
               ) : (
                 <Crop className="h-4 w-4" aria-hidden="true" />
               )}
-              {processing ? "Preparing…" : "Use cropped image"}
+              {processing
+                ? "Preparing…"
+                : allowFitWholeImage && fitWholeImage
+                  ? "Use full image"
+                  : "Use cropped image"}
             </button>
           </div>
         </div>

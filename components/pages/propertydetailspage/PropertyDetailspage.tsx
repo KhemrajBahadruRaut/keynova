@@ -542,7 +542,7 @@ export default function PropertyDetailsPage({
   return (
     <>
     <div className="min-h-screen bg-white px-6 py-6 pt-30 md:px-10">
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-7xl">
         <nav className="mb-4 flex items-center gap-1 text-xs text-gray-400">
           <Link href="/">Home</Link>
           <ChevronRight className="h-3 w-3" />
@@ -553,7 +553,7 @@ export default function PropertyDetailsPage({
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_320px]">
           <div>
-            <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-lg bg-gray-100">
+            <div className="relative flex aspect-4/3 w-full items-center justify-center overflow-hidden rounded-lg bg-gray-100">
               {!adminMode && <SaveHomeButton propertyId={Number(property.id)} propertyName={property.title || property.address || "this home"} />}
               {galleryImages.length ? (
                 <OptimizedImage
@@ -932,7 +932,7 @@ export default function PropertyDetailsPage({
                       href={`/details?id=${listing.id}&source=related`}
                       className="group text-left"
                     >
-                      <div className="relative aspect-7/5 overflow-hidden rounded-lg bg-gray-100">
+                      <div className="relative aspect-4/3 overflow-hidden rounded-lg bg-gray-100">
                         {imageUrl ? (
                           <OptimizedImage
                             src={imageUrl}
@@ -1004,7 +1004,7 @@ export default function PropertyDetailsPage({
                       href={`/details?id=${listing.id}&source=related`}
                       className="group text-left"
                     >
-                      <div className="relative aspect-7/5 overflow-hidden rounded-lg bg-gray-100">
+                      <div className="relative aspect-4/3 overflow-hidden rounded-lg bg-gray-100">
                         {imageUrl ? (
                           <OptimizedImage
                             src={imageUrl}

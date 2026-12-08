@@ -74,7 +74,7 @@ function PropertyCard({
       href={`/details?id=${property.id}&source=${source}`}
       aria-hidden={duplicate || undefined}
       tabIndex={duplicate ? -1 : undefined}
-      className="group flex w-72.5 shrink-0 flex-col rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#003251] focus-visible:ring-offset-4 sm:w-90"
+      className="group flex w-80 shrink-0 flex-col rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#003251] focus-visible:ring-offset-4 sm:w-100"
     >
       <div className="relative aspect-4/3 overflow-hidden rounded-xl bg-slate-100">
         {imageUrl ? (
@@ -136,7 +136,7 @@ function LoadingCards() {
   return Array.from({ length: 3 }, (_, index) => (
     <div
       key={index}
-      className="w-72.5 shrink-0 animate-pulse sm:w-90"
+      className="w-80 shrink-0 animate-pulse sm:w-100"
       aria-hidden="true"
     >
       <div className="aspect-4/3 rounded-xl bg-slate-200" />

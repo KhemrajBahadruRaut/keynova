@@ -404,7 +404,7 @@ export default function AgentSearchLanding({ member }: Readonly<{ member: Public
                     <article key={property.id} className="overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
                       <div className="relative aspect-4/3 overflow-hidden bg-slate-100">
                         {imageUrl ? (
-                          <img src={imageUrl} alt={property.title || property.address} loading="lazy" className="h-full w-full object-cover" />
+                          <img src={imageUrl} alt={property.title || property.address} loading="lazy" className="h-full w-full object-contain" />
                         ) : (
                           <div className="flex h-full items-center justify-center text-sm text-slate-400">No image available</div>
                         )}

@@ -318,7 +318,7 @@ export default function PropertyCollectionPage({
 
   return (
     <div className="min-h-screen bg-white px-6 py-6 md:px-10 pt-25">
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-7xl">
         <nav className="mb-2 flex items-center gap-1 text-xs text-gray-400">
           <Link href="/">Home</Link>
           <ChevronRight className="h-3 w-3" />
