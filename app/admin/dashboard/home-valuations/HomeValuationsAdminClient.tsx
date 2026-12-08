@@ -19,7 +19,7 @@ import { homeValuationContentValidation, validateImageUpload } from "@/lib/admin
 import { useFormValidation } from "@/lib/use-form-validation";
 
 import type { ChangeEvent } from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -102,6 +102,7 @@ export default function HomeValuationsAdminClient() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [uploadError, setUploadError] = useState("");
+  const isLoadingRequests = useRef(false);
   const validation = homeValuationContentValidation(content);
   const { errors, validateField, validateForm, resetValidation, fieldAttributes } =
     useFormValidation(validation.values, validation.validators);
@@ -117,6 +118,9 @@ export default function HomeValuationsAdminClient() {
   }, [router]);
 
   const loadRequests = useCallback(async () => {
+    if (isLoadingRequests.current) return;
+    isLoadingRequests.current = true;
+
     try {
       const response = await fetch("/api/admin/valuation/get_requests.php", {
         cache: "no-store",
@@ -138,6 +142,7 @@ export default function HomeValuationsAdminClient() {
           : "Unable to load valuation requests.",
       );
     } finally {
+      isLoadingRequests.current = false;
       setRequestsLoading(false);
     }
   }, [handleUnauthorized]);
@@ -178,7 +183,9 @@ export default function HomeValuationsAdminClient() {
       loadRequests();
       loadContent();
     }, 0);
-    const refresh = window.setInterval(() => loadRequests(), 15000);
+    const refresh = window.setInterval(() => {
+      if (!document.hidden) void loadRequests();
+    }, 60_000);
     return () => {
       window.clearTimeout(initialLoad);
       window.clearInterval(refresh);

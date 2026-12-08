@@ -7,7 +7,7 @@ import {
   AdminNotice as ToastNotice,
 } from "@/app/admin/dashboard/_components/AdminUI";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 
@@ -76,8 +76,12 @@ export default function DocumentRequestsClient() {
   const [downloads, setDownloads] = useState<DocumentDownload[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const isLoadingRequests = useRef(false);
 
   const loadRequests = useCallback(async () => {
+    if (isLoadingRequests.current) return;
+    isLoadingRequests.current = true;
+
     try {
       const response = await fetch(ENDPOINT, { cache: "no-store" });
       if (response.status === 401) {
@@ -108,13 +112,16 @@ export default function DocumentRequestsClient() {
           : "Unable to load property access activity.",
       );
     } finally {
+      isLoadingRequests.current = false;
       setLoading(false);
     }
   }, [router]);
 
   useEffect(() => {
     const initialLoad = window.setTimeout(() => loadRequests(), 0);
-    const refresh = window.setInterval(() => loadRequests(), 5000);
+    const refresh = window.setInterval(() => {
+      if (!document.hidden) void loadRequests();
+    }, 60_000);
 
     return () => {
       window.clearTimeout(initialLoad);

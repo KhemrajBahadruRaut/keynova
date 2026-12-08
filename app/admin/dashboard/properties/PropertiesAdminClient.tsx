@@ -17,7 +17,7 @@ import {
 
 
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import ImageCropModal from "@/components/ui/ImageCropModal";
@@ -257,6 +257,7 @@ export default function PropertiesAdminClient() {
   const [fileErrors, setFileErrors] = useState(EMPTY_FILE_ERRORS);
   const [formLoading, setFormLoading] = useState(false);
   const [formMsg, setFormMsg] = useState({ type: "", text: "" });
+  const isLoadingData = useRef(false);
 
   const formErrors = getPropertyFormErrors(form);
   const formHasErrors =
@@ -311,6 +312,9 @@ export default function PropertiesAdminClient() {
   // ──────────────────────────────────────────────────────────────────────────
 
   const loadData = useCallback(async () => {
+    if (isLoadingData.current) return;
+    isLoadingData.current = true;
+
     try {
       const [propertyResponse, agentResponse] = await Promise.all([
         fetch(`${ADMIN_API}/property/get_properties.php?destination=all`, {
@@ -334,6 +338,7 @@ export default function PropertiesAdminClient() {
     } catch (e) {
       console.error(e);
     } finally {
+      isLoadingData.current = false;
       setLoading(false);
     }
   }, [router]);
@@ -344,9 +349,9 @@ export default function PropertiesAdminClient() {
   }, [loadData]);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      loadData();
-    }, 5000);
+    const interval = window.setInterval(() => {
+      if (!document.hidden) void loadData();
+    }, 60_000);
     return () => clearInterval(interval);
   }, [loadData]);
 

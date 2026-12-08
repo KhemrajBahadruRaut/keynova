@@ -11,7 +11,7 @@ import {
   AdminTag,
 } from "@/app/admin/dashboard/_components/AdminUI";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
@@ -72,8 +72,12 @@ export default function TestimonialsAdminClient() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [updatingId, setUpdatingId] = useState<number | null>(null);
+  const isLoadingTestimonials = useRef(false);
 
   const loadTestimonials = useCallback(async () => {
+    if (isLoadingTestimonials.current) return;
+    isLoadingTestimonials.current = true;
+
     try {
       const response = await fetch(LIST_ENDPOINT, { cache: "no-store" });
       if (response.status === 401) {
@@ -94,13 +98,16 @@ export default function TestimonialsAdminClient() {
         loadError instanceof Error ? loadError.message : "Unable to load testimonials.",
       );
     } finally {
+      isLoadingTestimonials.current = false;
       setLoading(false);
     }
   }, [router]);
 
   useEffect(() => {
     const initialLoad = window.setTimeout(() => loadTestimonials(), 0);
-    const refresh = window.setInterval(() => loadTestimonials(), 10_000);
+    const refresh = window.setInterval(() => {
+      if (!document.hidden) void loadTestimonials();
+    }, 60_000);
     return () => {
       window.clearTimeout(initialLoad);
       window.clearInterval(refresh);
