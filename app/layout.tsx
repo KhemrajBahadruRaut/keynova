@@ -5,6 +5,22 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "KeyNova Group | Massachusetts Real Estate",
   description: "Find your next home with KeyNova Group. Explore Massachusetts properties, connect with local agents, and get expert guidance on buying and selling.",
+  icons: {
+    icon: [
+      {
+        url: "/favicon-light.png",
+        type: "image/png",
+        sizes: "256x256",
+        media: "(prefers-color-scheme: light)",
+      },
+      {
+        url: "/favicon-dark.png",
+        type: "image/png",
+        sizes: "256x256",
+        media: "(prefers-color-scheme: dark)",
+      },
+    ],
+  },
 };
 
 export default function RootLayout({

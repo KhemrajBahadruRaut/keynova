@@ -73,7 +73,7 @@
 
 .menuCount :global(.ant-badge-count) {
   color: #fff;
-  box-shadow: 0 0 0 1px #dc2626;
+  box-shadow: 0 0 0 1px #fff;
 }
 
 .logoutButton:global(.ant-btn-dangerous):hover {
