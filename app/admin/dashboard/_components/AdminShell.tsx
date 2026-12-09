@@ -26,6 +26,7 @@ import {
   FilePenLine,
   HousePlus,
   Images,
+  KeyRound,
   LayoutDashboard,
   LogOut,
   Mail,
@@ -111,6 +112,14 @@ const ADMIN_SECTIONS = [
     href: "/admin/dashboard/email-settings",
     Icon: Mail,
   },
+  {
+    key: "password",
+    group: "System",
+    label: "Change Password",
+    description: "Update your admin password",
+    href: "/admin/dashboard/change-password",
+    Icon: KeyRound,
+  },
 ] as const;
 
 type AdminCounts = Record<(typeof ADMIN_SECTIONS)[number]["key"], number>;
@@ -125,6 +134,7 @@ const EMPTY_COUNTS: AdminCounts = {
   requests: 0,
   inquiries: 0,
   email: 0,
+  password: 0,
 };
 
 const ADMIN_THEME: ThemeConfig = {
@@ -226,6 +236,7 @@ export default function AdminShell({
             : 0,
         inquiries: inquiries.status === "success" ? inquiries.data?.length || 0 : 0,
         email: 0,
+        password: 0,
       });
     } catch {
       // Section pages surface their own loading errors; navigation remains usable.

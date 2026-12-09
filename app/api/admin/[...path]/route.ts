@@ -58,6 +58,7 @@ const ALLOWED_ADMIN_ENDPOINTS = new Set([
   "testimonials/update_testimonial_status.php",
   "settings/get_mail_settings.php",
   "settings/update_mail_settings.php",
+  "admin/change_admin_password.php",
 ]);
 
 const MAIL_SETTINGS_ENDPOINTS = new Set([
