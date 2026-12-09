@@ -248,7 +248,7 @@ export function AdminEmpty({ children, className }: HTMLAttributes<HTMLDivElemen
 }
 
 export function AdminTable<T extends object>(props: TableProps<T>) {
-  return <Table<T> size="middle" rowKey="id" pagination={{ pageSize: 10, showSizeChanger: true, hideOnSinglePage: true }} scroll={{ x: "max-content" }} {...props} />;
+  return <Table<T> size="middle" rowKey="id" pagination={{ defaultPageSize: 10, pageSizeOptions: [10, 20, 50, 100], showSizeChanger: true }} scroll={{ x: "max-content" }} {...props} />;
 }
 
 export function AdminDialog({
