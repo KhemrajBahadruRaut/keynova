@@ -48,7 +48,7 @@ type ContentRecord = {
 
 const MAX_SLIDES = 8;
 const MAX_HERO_IMAGE_BYTES = 30_000_000;
-const HERO_IMAGE_CHUNK_BYTES = Math.floor(1.5 * 1024 * 1024);
+const HERO_IMAGE_CHUNK_BYTES = 768 * 1024;
 const inputClass =
   "mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-[#003251] focus:ring-2 focus:ring-[#003251]/15 aria-invalid:border-slate-500 aria-invalid:focus:border-slate-500";
 
